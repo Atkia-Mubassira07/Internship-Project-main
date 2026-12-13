@@ -17,6 +17,18 @@ import { DEFAULT_DEPARTMENTS, DEFAULT_DESIGNATIONS } from '../constants/defaults
 import { recalculateFoodCostForItem } from '../services/recipeService.js';
 import { nextSequence } from '../utils/sequences.js';
 
+// Photos served from public/menu/ (bundled with the frontend build)
+const DEMO_FOOD_IMAGES = {
+  Pasta: '/menu/pasta.jpg',
+  Pizza: '/menu/pizza.jpg',
+  'Chicken Burger': '/menu/chicken-burger.jpg',
+  'Barbecue Chicken': '/menu/barbecue-chicken.jpg',
+  'Fish Tots': '/menu/fish-tots.jpg',
+  'Chicken Rice Bowl': '/menu/chicken-rice-bowl.jpg',
+  Cheesecake: '/menu/cheesecake.jpg',
+  Samosa: '/menu/samosa.jpg',
+};
+
 export async function runSeed({ silent = false } = {}) {
   const log = (...args) => {
     if (!silent) console.log(...args);
@@ -412,11 +424,23 @@ export async function runSeed({ silent = false } = {}) {
       },
     ];
 
+    for (const food of demoFoods) {
+      food.image = DEMO_FOOD_IMAGES[food.name] || '';
+    }
     const createdFoods = await FoodItem.insertMany(demoFoods);
     for (const f of createdFoods) {
       await recalculateFoodCostForItem(f._id);
     }
     log('[Seed] Created demo menu items with recipes.');
+  }
+
+  // 8b. Give demo menu items their photos (only where no image is set yet,
+  //     so images uploaded from the Menu Items page are never overwritten)
+  for (const [name, image] of Object.entries(DEMO_FOOD_IMAGES)) {
+    await FoodItem.updateMany(
+      { name, $or: [{ image: '' }, { image: null }, { image: { $exists: false } }] },
+      { $set: { image } }
+    );
   }
 
   // 9. Demo customer & recurring expense template
