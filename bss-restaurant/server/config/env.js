@@ -1,4 +1,5 @@
 import dotenv from 'dotenv';
+import os from 'os';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
@@ -24,7 +25,10 @@ export const env = {
       : 'bss-dev-only-jwt-secret-change-in-production'),
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '12h',
   bcryptRounds: Number(process.env.BCRYPT_ROUNDS) || 10,
-  uploadDir: path.resolve(ROOT_DIR, process.env.UPLOAD_DIR || 'uploads'),
+  // Vercel's filesystem is read-only except /tmp (files there are temporary).
+  uploadDir: process.env.VERCEL
+    ? path.join(os.tmpdir(), 'uploads')
+    : path.resolve(ROOT_DIR, process.env.UPLOAD_DIR || 'uploads'),
   maxUploadSizeMb: Number(process.env.MAX_UPLOAD_SIZE_MB) || 5,
   timezone: process.env.TZ || 'Asia/Dhaka',
   rootDir: ROOT_DIR,

@@ -18,6 +18,8 @@ import financeRoutes from './routes/financeRoutes.js';
 
 export function createApp() {
   const app = express();
+  // Behind Vercel/other proxies: use X-Forwarded-For for the real client IP (rate limiting).
+  app.set('trust proxy', 1);
 
   app.use(
     helmet({
