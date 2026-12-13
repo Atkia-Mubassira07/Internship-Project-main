@@ -1,0 +1,17 @@
+{
+  "name": "internship-project-main",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Root wrapper delegating npm commands to bss-restaurant/",
+  "scripts": {
+    "install:all": "npm --prefix bss-restaurant install",
+    "dev": "npm --prefix bss-restaurant run dev",
+    "client": "npm --prefix bss-restaurant run client",
+    "server": "npm --prefix bss-restaurant run server",
+    "build": "npm --prefix bss-restaurant run build",
+    "lint": "npm --prefix bss-restaurant run lint",
+    "test": "npm --prefix bss-restaurant test",
+    "seed": "npm --prefix bss-restaurant run seed",
+    "migrate": "npm --prefix bss-restaurant run migrate"
+  }
+}
